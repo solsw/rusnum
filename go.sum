@@ -1,6 +1,6 @@
-github.com/solsw/mathhelper v0.2.1 h1:foSrLrL6v8KLJjV+1iWiIvRUQSx2KepyU2dy2MFczhk=
-github.com/solsw/mathhelper v0.2.1/go.mod h1:y8eI3aZ8T0PXpscowdT8X7jzywTsmm37y8qjK31HucU=
-github.com/solsw/stringhelper v0.6.0 h1:WlvqWeategsQAVCfWI8OIALKmp+u4lv+14AFgVYqbMw=
-github.com/solsw/stringhelper v0.6.0/go.mod h1:IBtailCUlt8XTM1qfFlwf5ZnBSh78I0M/MQpJg+a6n8=
-golang.org/x/exp v0.0.0-20241108190413-2d47ceb2692f h1:XdNn9LlyWAhLVp6P/i8QYBW+hlyhrhei9uErw2B5GJo=
-golang.org/x/exp v0.0.0-20241108190413-2d47ceb2692f/go.mod h1:D5SMRVC3C2/4+F/DB1wZsLRnSNimn2Sp/NPsCrsv8ak=
+github.com/solsw/mathhelper v0.4.0 h1:bXp8jqByfsfhX+WZjuYRfkLxpSmvAYSL1w9x+Y+/tcg=
+github.com/solsw/mathhelper v0.4.0/go.mod h1:90JSth3yga5VNwW5u/JcO6HtwZt7c4O9w3g+XZdvCc0=
+github.com/solsw/stringhelper v0.8.0 h1:jKJgf2DB2ESNPncEa3+UFnjZInzggeQylQKZSCMkmlQ=
+github.com/solsw/stringhelper v0.8.0/go.mod h1:XcaGpPLK5J7krWSTGfZDMZcjOxtU0jNkYv6eBzyo7j8=
+golang.org/x/exp v0.0.0-20261201173642-769317750722 h1:VosQxzHsylmMUdAOvSmy86vLnKp0f828pM1YXo1mpy4=
+golang.org/x/exp v0.0.0-20261201173642-769317750722/go.mod h1:VuBSChp6hKKsNlZeim+zdYf6WqX/LiHrHn6IRHeBvM4=

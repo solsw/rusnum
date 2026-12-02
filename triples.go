@@ -3,6 +3,8 @@ package rusnum
 import (
 	"fmt"
 	"strings"
+
+	"github.com/solsw/mathhelper"
 )
 
 func tripleInWords(triple int64, gender GrammaticalGender) (string, error) {
@@ -93,7 +95,7 @@ func tripleInWords(triple int64, gender GrammaticalGender) (string, error) {
 		case 8:
 			t = "восемьдесят"
 		case 9:
-			t = "девянoсто"
+			t = "девяносто"
 		}
 	} // if (tens > 1) || ((tens == 1) && (ones == 0))
 	var h string
@@ -140,14 +142,13 @@ func tripleInWords(triple int64, gender GrammaticalGender) (string, error) {
 
 // triplesInWords returns triples comprising 'n' in russian words.
 func triplesInWords(n int64, withZeros bool, gender GrammaticalGender) []string {
-	// 'n' must not be negative
 	if n == 0 {
 		return []string{zeroInWords}
 	}
 	var tt []string
 	tripleNumber := 0
-	for n > 0 {
-		triple := n % 1000
+	for n != 0 {
+		triple := mathhelper.Abs(n % 1000)
 		t := ""
 		if triple > 0 || withZeros {
 			if tripleNumber == 0 {

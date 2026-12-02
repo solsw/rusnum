@@ -1,10 +1,10 @@
 module github.com/solsw/rusnum
 
-go 1.22.0
+go 1.27
 
 require (
-	github.com/solsw/mathhelper v0.2.1
-	github.com/solsw/stringhelper v0.6.0
+	github.com/solsw/mathhelper v0.4.0
+	github.com/solsw/stringhelper v0.8.0
 )
 
-require golang.org/x/exp v0.0.0-20241108190413-2d47ceb2692f // indirect
+require golang.org/x/exp v0.0.0-20261201173642-769317750722 // indirect

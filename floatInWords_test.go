@@ -120,6 +120,11 @@ func TestFloatInWords(t *testing.T) {
 			},
 			want: "два и три десятых",
 		},
+		{name: "omit zero fraction", args: args{f: 2, fraction: Tenth, binder: And}, want: "два"},
+		{name: "truncate before omitting zero fraction", args: args{f: -2.01, fraction: Tenth, binder: Whole}, want: "минус две целых"},
+		{name: "large whole with half", args: args{f: 100000000.5, fraction: Hundredmilliardth, binder: And},
+			want: "сто миллионов и пятьдесят миллиардов стомиллиардных"},
+		{name: "whole exceeds int64", args: args{f: 1 << 63}, want: ""},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -151,6 +156,16 @@ func ExampleFloatInWordsAuto() {
 	// три целых четырнадцать миллиардов сто пятьдесят девять миллионов двести шестьдесят пять тысяч триста пятьдесят восемь стомиллиардных
 }
 
+func TestAutoDecimalHundredths(t *testing.T) {
+	const want = "двадцать девять сотых"
+	if got := FloatInWordsAuto(0.29, NoBinder, false, false, false); got != want {
+		t.Errorf("FloatInWordsAuto(0.29) = %q, want %q", got, want)
+	}
+	if got := FloatInFractionsAuto(0.29, false); got != want {
+		t.Errorf("FloatInFractionsAuto(0.29) = %q, want %q", got, want)
+	}
+}
+
 func TestFloatInFractions(t *testing.T) {
 	type args struct {
 		f        float64
@@ -170,6 +185,11 @@ func TestFloatInFractions(t *testing.T) {
 			},
 			want: "",
 		},
+		{name: "omit whole zero", args: args{f: 0, fraction: NoFraction}, want: ""},
+		{name: "show whole zero", args: args{f: 0, fraction: NoFraction, showZero: true}, want: "ноль"},
+		{name: "omit truncated zero", args: args{f: -0.75, fraction: NoFraction}, want: ""},
+		{name: "showZero with nonzero whole", args: args{f: 1000, fraction: NoFraction, showZero: true}, want: "одна тысяча"},
+		{name: "count exceeds int64", args: args{f: 100000000.5, fraction: Hundredmilliardth}, want: ""},
 		{name: "0.0_2",
 			args: args{
 				f:        0.0,
@@ -305,5 +325,5 @@ func ExampleFloatInFractionsAuto() {
 	// двадцать один
 	// одна тысяча двести тридцать четыре сотых
 	// сто двадцать три миллиона четыреста пятьдесят шесть тысяч семьсот восемьдесят девять миллиардных
-	// сорок три миллиарда четыреста двадцать девять миллионов четыреста сорок восемь тысяч сто девянoсто стомиллиардных
+	// сорок три миллиарда четыреста двадцать девять миллионов четыреста сорок восемь тысяч сто девяносто стомиллиардных
 }

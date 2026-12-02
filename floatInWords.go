@@ -1,7 +1,7 @@
 package rusnum
 
 import (
-	"math"
+	"strconv"
 	"strings"
 )
 
@@ -24,17 +24,20 @@ var (
 // If f's integer part is 0 and 'zeroInt' is false, no integer part is returned.
 // If f's fractional part is 0 and 'zeroFrac' is false, no fractional part is returned (see [FloatInFractions]).
 // 'withZeros' is used by f's integer part (see [IntInWords]).
+// It returns an empty string for non-finite inputs or integer parts outside the int64 range.
 func FloatInWords(f float64, frac Fraction, binder Binder, zeroInt, zeroFrac, withZeros bool) string {
-	if frac < NoFraction || frac > Tenmilliardth {
-		frac = Hundredmilliardth
+	frac = frac.normalized()
+	whole, digits := decimalParts(f, frac)
+	wholesF, err := strconv.ParseInt(whole, 10, 64)
+	if err != nil {
+		return ""
 	}
-	fracDatum := fracData[frac]
-	absF := math.Abs(f)
-	wholesF := int64(math.Floor(absF))
-	numOfFracs := int64(math.Floor(absF*fracDatum.multiplier)) - wholesF*fracDatum.imultiplier
 	sfrac := ""
 	if frac != NoFraction {
-		sfrac = IntInWords(numOfFracs, false, Feminine) + " " + fracDatum.numberCase[getNumeralNumberCase(numOfFracs)]
+		numOfFracs, _ := strconv.ParseInt(digits, 10, 64) // at most 11 decimal digits
+		if numOfFracs != 0 || zeroFrac {
+			sfrac = IntInWords(numOfFracs, false, Feminine) + " " + fractionNumberCase[frac][getNumeralNumberCase(numOfFracs)]
+		}
 	}
 	var sb strings.Builder
 	if wholesF == 0 && !zeroInt && len(sfrac) > 0 {
@@ -59,7 +62,7 @@ func FloatInWords(f float64, frac Fraction, binder Binder, zeroInt, zeroFrac, wi
 			sb.WriteString(sfrac)
 		}
 	}
-	if f < 0 {
+	if f < 0 && wholesF == 0 {
 		return "минус " + sb.String()
 	}
 	return sb.String()
@@ -72,20 +75,19 @@ func FloatInWordsAuto(f float64, binder Binder, zeroInt, zeroFrac, withZeros boo
 
 // FloatInFractions returns 'f' expressed in 'fracs' in russian words.
 // If result is 0 and 'showZero' is false, empty string is returned.
+// It also returns an empty string for non-finite inputs or fraction counts outside the int64 range.
 func FloatInFractions(f float64, frac Fraction, showZero bool) string {
-	if frac == NoFraction {
-		return IntInWords(int64(f), showZero, Masculine)
-	}
-	if frac < NoFraction || frac > Tenmilliardth {
-		frac = Hundredmilliardth
-	}
-	fracDatum := fracData[frac]
-	numOfFracs := int64(math.Floor(math.Abs(f) * fracDatum.multiplier))
-	if numOfFracs == 0 && !showZero {
+	frac = frac.normalized()
+	whole, digits := decimalParts(f, frac)
+	numOfFracs, err := strconv.ParseInt(whole+digits, 10, 64)
+	if err != nil || (numOfFracs == 0 && !showZero) {
 		return ""
 	}
-	r := IntInWords(numOfFracs, false, Feminine) + " " + fracDatum.numberCase[getNumeralNumberCase(numOfFracs)]
-	if f < 0 {
+	if frac == NoFraction {
+		return IntInWords(numOfFracs, false, Masculine)
+	}
+	r := IntInWords(numOfFracs, false, Feminine) + " " + fractionNumberCase[frac][getNumeralNumberCase(numOfFracs)]
+	if f < 0 && numOfFracs == 0 {
 		return "минус " + r
 	}
 	return r

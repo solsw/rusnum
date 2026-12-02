@@ -1,6 +1,7 @@
 package rusnum
 
 import (
+	"math"
 	"strconv"
 	"strings"
 )
@@ -24,26 +25,40 @@ const (
 	Hundredmilliardth
 )
 
-var (
-	fracData = [12]struct {
-		imultiplier int64
-		multiplier  float64
-		numberCase  [3]string
-	}{
-		{1, 1, [3]string{"", "", ""}},
-		{10, 10, [3]string{"десятая", "десятых", "десятых"}},
-		{100, 100, [3]string{"сотая", "сотых", "сотых"}},
-		{1000, 1000, [3]string{"тысячная", "тысячных", "тысячных"}},
-		{10000, 10000, [3]string{"десятитысячная", "десятитысячных", "десятитысячных"}},
-		{100000, 100000, [3]string{"стотысячная", "стотысячных", "стотысячных"}},
-		{1000000, 1000000, [3]string{"миллионная", "миллионных", "миллионных"}},
-		{10000000, 10000000, [3]string{"десятимиллионная", "десятимиллионных", "десятимиллионных"}},
-		{100000000, 100000000, [3]string{"стомиллионная", "стомиллионных", "стомиллионных"}},
-		{1000000000, 1000000000, [3]string{"миллиардная", "миллиардных", "миллиардных"}},
-		{10000000000, 10000000000, [3]string{"десятимиллиардная", "десятимиллиардных", "десятимиллиардных"}},
-		{100000000000, 100000000000, [3]string{"стомиллиардная", "стомиллиардных", "стомиллиардных"}},
+var fractionNumberCase = [...][3]string{
+	Tenth:             {"десятая", "десятых", "десятых"},
+	Hundredth:         {"сотая", "сотых", "сотых"},
+	Thousandth:        {"тысячная", "тысячных", "тысячных"},
+	Tenthousandth:     {"десятитысячная", "десятитысячных", "десятитысячных"},
+	Hundredthousandth: {"стотысячная", "стотысячных", "стотысячных"},
+	Millionth:         {"миллионная", "миллионных", "миллионных"},
+	Tenmillionth:      {"десятимиллионная", "десятимиллионных", "десятимиллионных"},
+	Hundredmillionth:  {"стомиллионная", "стомиллионных", "стомиллионных"},
+	Milliardth:        {"миллиардная", "миллиардных", "миллиардных"},
+	Tenmilliardth:     {"десятимиллиардная", "десятимиллиардных", "десятимиллиардных"},
+	Hundredmilliardth: {"стомиллиардная", "стомиллиардных", "стомиллиардных"},
+}
+
+func (frac Fraction) normalized() Fraction {
+	if frac < NoFraction || frac > Hundredmilliardth {
+		return Hundredmilliardth
 	}
-)
+	return frac
+}
+
+// decimalParts keeps the sign on the whole part and truncates or pads the
+// shortest decimal fraction to the requested number of places.
+func decimalParts(f float64, frac Fraction) (whole, digits string) {
+	precision := -1
+	if math.Trunc(f) == f {
+		// Large integral floats can have a shorter, rounded decimal spelling.
+		precision = 0
+	}
+	whole, digits, _ = strings.Cut(strconv.FormatFloat(f, 'f', precision, 64), ".")
+	places := int(frac)
+	digits = digits[:min(len(digits), places)]
+	return whole, digits + strings.Repeat("0", places-len(digits))
+}
 
 func fractionFromStr(sfl string) Fraction {
 	ss := strings.Split(sfl, ".")

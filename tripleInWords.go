@@ -7,17 +7,15 @@ import (
 // OnesInWords returns ones (three lower digits) of 'n' in russian words.
 // 'gender' determines russian grammatical gender for ones of numbers ending in 1 or 2.
 func OnesInWords(n int64, gender GrammaticalGender) string {
-	absN := mathhelper.Abs(n)
-	tt := triplesInWords(absN, true, gender)
-	return tt[0]
+	words, _ := tripleInWords(mathhelper.Abs(n%1000), gender)
+	return words
 }
 
 func notOnesInWords(n, min, tripleNum int64) string {
-	absN := mathhelper.Abs(n)
-	if absN < min {
+	if n/min == 0 {
 		return ""
 	}
-	tt := triplesInWords(absN, true, Neuter)
+	tt := triplesInWords(n, true, Neuter)
 	return tt[tripleNum]
 }
 

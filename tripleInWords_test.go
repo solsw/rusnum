@@ -1,6 +1,7 @@
 package rusnum
 
 import (
+	"math"
 	"testing"
 )
 
@@ -14,6 +15,10 @@ func TestOnesInWords(t *testing.T) {
 		args args
 		want string
 	}{
+		{name: "MinInt64",
+			args: args{n: math.MinInt64},
+			want: "восемьсот восемь",
+		},
 		{name: "0",
 			args: args{n: 0},
 			want: "ноль",
@@ -41,6 +46,25 @@ func TestOnesInWords(t *testing.T) {
 				t.Errorf("OnesInWords() = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestHigherTriplesMinInt64(t *testing.T) {
+	tests := []struct {
+		format func(int64) string
+		want   string
+	}{
+		{ThousandsInWords, "семьсот семьдесят пять тысяч"},
+		{MillionsInWords, "восемьсот пятьдесят четыре миллиона"},
+		{MilliardsInWords, "тридцать шесть миллиардов"},
+		{TrillionsInWords, "триста семьдесят два триллиона"},
+		{QuadrillionsInWords, "двести двадцать три квадриллиона"},
+		{QuintillionsInWords, "девять квинтиллионов"},
+	}
+	for _, tt := range tests {
+		if got := tt.format(math.MinInt64); got != tt.want {
+			t.Errorf("got %q, want %q", got, tt.want)
+		}
 	}
 }
 
